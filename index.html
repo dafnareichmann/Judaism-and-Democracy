@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>נקודת מפגש - יהודית ודמוקרטית</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* --- פלטת צבעים והגדרות יסוד --- */
+        :root {
+            --primary-purple: #7c3aed;
+            --primary-blue: #1e3a8a;
+            --accent-gold: #f59e0b;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+            --text-dark: #0f172a;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; scroll-behavior: smooth; }
+        body { margin: 0; font-family: 'Assistant', sans-serif; background-color: var(--bg-light); color: var(--text-dark); }
+
+        /* --- סרגל ניווט עליון --- */
+        .nav-bar {
+            position: sticky; top: 0; width: 100%;
+            background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px);
+            z-index: 1000; display: flex; justify-content: center;
+            padding: 12px 0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .nav-inner { width: 95%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; }
+        .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+        .nav-btn {
+            background: #f1f5f9; color: var(--primary-blue);
+            padding: 6px 14px; border-radius: 50px; text-decoration: none;
+            font-size: 13px; font-weight: 700; transition: 0.3s;
+        }
+        .nav-btn:hover { background: var(--primary-purple); color: white; }
+
+        /* --- מד התקדמות --- */
+        .progress-container { width: 100%; height: 8px; background: #e2e8f0; position: fixed; top: 65px; z-index: 1000; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary-blue), var(--primary-purple)); transition: width 0.4s ease; }
+
+        /* --- באנר נחיתה --- */
+        .hero { width: 100%; text-align: center; background: white; }
+        .hero-text { padding: 60px 20px; background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple)); color: white; margin-top: 0; }
+        .hero h1 { font-family: 'Heebo', sans-serif; font-size: 52px; margin: 0; font-weight: 900; }
+
+        /* --- כרטיסיות שלבים --- */
+        .stage-container {
+            max-width: 1000px; margin: 40px auto; padding: 50px;
+            background: white; border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0; position: relative;
+        }
+        .stage-container::before { content: ''; position: absolute; top: 0; right: 0; width: 8px; height: 100%; background: var(--primary-purple); border-radius: 0 24px 24px 0; }
+        .stage-title { font-size: 34px; color: var(--primary-blue); margin-bottom: 25px; display: flex; align-items: center; gap: 15px; font-weight: 800; }
+        
+        /* --- טיימרים --- */
+        .timer-box {
+            background: #fdf4ff; border: 2px solid #d8b4fe;
+            padding: 15px 25px; border-radius: 15px;
+            display: inline-flex; align-items: center; gap: 20px; margin-bottom: 25px;
+        }
+        .timer-display { font-family: monospace; font-size: 32px; font-weight: 900; color: var(--primary-purple); min-width: 90px; }
+        .timer-btn { 
+            background: var(--primary-blue); color: white; border: none; 
+            padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;
+        }
+        .timer-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        /* --- כפתורים ופעולות --- */
+        .btn-main {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 18px 36px; background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple));
+            color: white; border: none; border-radius: 50px;
+            font-weight: 800; font-size: 20px; cursor: pointer; transition: 0.3s; text-decoration: none;
+        }
+        .btn-main:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(124, 58, 237, 0.4); }
+
+        .v-check-btn {
+            background: #f0fdf4; color: #166534; border: 2px solid #bbf7d0;
+            padding: 12px 30px; border-radius: 50px; cursor: pointer;
+            font-weight: 800; display: flex; align-items: center; gap: 12px; margin-top: 30px; font-size: 18px; transition: 0.3s;
+        }
+        .v-check-btn:hover { background: #dcfce7; }
+        .v-check-btn.completed { background: var(--success); color: white; border-color: var(--success); }
+
+        /* --- משחק קלפים --- */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; margin: 30px 0; }
+        .flip-card { height: 180px; perspective: 1000px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+        }
+        .flip-card-front { background: #f1f5f9; color: var(--primary-blue); border: 2px solid #cbd5e1; }
+        .flip-card-back { background: var(--primary-blue); color: white; transform: rotateY(180deg); padding: 15px; }
+        .flip-card-back p { font-size: 15px; margin: 0; line-height: 1.4; color: white; }
+
+        /* --- יומן דיגיטלי --- */
+        .digital-diary { background: #f8fafc; padding: 25px; border-radius: 16px; border: 2px dashed #cbd5e1; margin-top: 20px; }
+        textarea, input[type="text"] { width: 100%; padding: 15px; border-radius: 10px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 18px; margin-bottom: 10px; resize: vertical; }
+        .save-msg { color: var(--success); font-weight: bold; margin-right: 15px; display: none; }
+
+        /* --- שאלון (Modal) --- */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-content { background: white; width: 90%; max-width: 650px; border-radius: 24px; padding: 50px; position: relative; text-align: center; }
+        .quiz-option { display: block; width: 100%; padding: 18px; margin-bottom: 12px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 19px; cursor: pointer; transition: 0.2s; font-weight: 600; color: var(--text-dark); }
+        .quiz-option:hover { background: var(--primary-purple); color: white; }
+
+        footer { background: #0f172a; color: white; padding: 60px 20px; text-align: center; }
+        .footer-name { font-size: 28px; font-weight: 900; color: #cbd5e1; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-bar">
+        <div class="nav-inner">
+            <div style="font-weight: 900; color: var(--primary-blue); font-size: 22px;">נקודת מפגש</div>
+            <div class="nav-links">
+                <a href="#intro" class="nav-btn">1. פתיחה</a>
+                <a href="#goals" class="nav-btn">2. מטרות</a>
+                <a href="#roadmap" class="nav-btn">3. מפה</a>
+                <a href="#knowledge" class="nav-btn">4. ידע</a>
+                <a href="#action" class="nav-btn">5. פעילות</a>
+                <a href="#ai" class="nav-btn">6. AI</a>
+                <a href="#product" class="nav-btn">7. תוצר</a>
+                <a href="#reflection" class="nav-btn">8. סיום</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="progress-container"><div class="progress-fill" id="p-bar"></div></div>
+
+    <section class="hero">
+        <div class="hero-text">
+            <h1>נקודת מפגש</h1>
+            <p style="font-size: 24px; margin-top: 10px;">יחידת לימוד דיגיטלית: חוקרים.ות את החיבור המרתק שבין הזהות היהודית לערכים הדמוקרטיים בישראל.</p>
+        </div>
+    </section>
+
+    <div class="main-content">
+
+        <!-- 1. הפתיחה -->
+        <section class="stage-container" id="intro">
+            <h2 class="stage-title"><i class="fa-solid fa-rocket"></i> 1. יוצאים.ות לדרך: מה העמדה שלכם.ן?</h2>
+            <div class="timer-box">
+                <i class="fa-solid fa-clock" style="font-size: 24px; color: var(--primary-purple);"></i>
+                <span class="timer-display" id="time-intro">10:00</span>
+                <button class="timer-btn" onclick="runTimer(10, 'time-intro', this)">הפעל זמן</button>
+            </div>
+            <p style="font-size: 18px;">לפני שנתחיל, בואו נבדוק מה הנטייה האישית שלכם.ן בדילמות אמיתיות מהשנתיים האחרונות. ענו על 10 שאלות וגלו את ה"פרופיל הערכי" שלכם.ן.</p>
+            <button class="btn-main" onclick="openQuiz()">היכנסו לשאלון "בחן את עצמך" <i class="fa-solid fa-gamepad"></i></button>
+            <div class="v-check-container"><button class="v-check-btn" onclick="markDone(this)"><i class="fa-solid fa-circle-check"></i> סיימנו את השלב</button></div>
+        </section>
+
+        <!-- 2. מטרות -->
+        <section class="stage-container" id="goals">
+            <h2 class="stage-title"><i class="fa-solid fa-bullseye"></i> 2. מה המטרה שלנו היום?</h2>
+            <p style="font-size: 18px;">ביחידה הזו אתם.ן הופכים.ות לחוקרים.ות עצמאיים.ות. מצופה מכם.ן:</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                <div style="background: #f1f5f9; padding: 20px; border-radius: 12px;">
+                    <h3 style="font-size: 20px; color: var(--primary-purple); margin-top: 0;">חשיבה מסדר גבוה</h3>
+                    <p style="font-size: 16px; margin: 0;">ניתוח סוגיות מורכבות, זיהוי ערכים מתנגשים ופיתוח עמדה מנומקת.</p>
+                </div>
+                <div style="background: #f1f5f9; padding: 20px; border-radius: 12px;">
+                    <h3 style="font-size: 20px; color: var(--primary-blue); margin-top: 0;">אוריינות AI</h3>
+                    <p style="font-size: 16px; margin: 0;">שימוש מושכל בבינה מלאכותית כשותפה לדיאלוג ביקורתי ומאתגר.</p>
+                </div>
+            </div>
+            <div class="v-check-container"><button class="v-check-btn" onclick="markDone(this)"><i class="fa-solid fa-circle-check"></i> הבנו את המטרות</button></div>
+        </section>
+
+        <!-- 3. מפת הדרך -->
+        <section class="stage-container" id="roadmap">
+            <h2 class="stage-title"><i class="fa-solid fa-map-location-dot"></i> 3. מפת הדרך לחוקר.ת</h2>
+            <p style="font-size: 18px;">הנה השלבים שתעברו עד לניסוח שאלת החקר שלכם.ן:</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 20px;">
+                <div style="background:#f1f5f9; padding:15px; border-radius:10px; font-size: 18px;"><strong>תחנה 1:</strong> אבחון ודילמות</div>
+                <div style="background:#f1f5f9; padding:15px; border-radius:10px; font-size: 18px;"><strong>תחנה 2:</strong> מניפת המפגשים</div>
+                <div style="background:#f1f5f9; padding:15px; border-radius:10px; font-size: 18px;"><strong>תחנה 3:</strong> חקירת AI אקטיבית</div>
+                <div style="background:#f1f5f9; padding:15px; border-radius:10px; font-size: 18px;"><strong>היעד:</strong> ניסוח שאלת חקר</div>
+            </div>
+            <div class="v-check-container"><button class="v-check-btn" onclick="markDone(this)"><i class="fa-solid fa-circle-check"></i> אנחנו מוכנים.ות להמשיך</button></div>
+        </section>
+
+        <!-- 4. ידע והקשר -->
+        <section class="stage-container" id="knowledge">
+            <h2 class="stage-title"><i class="fa-solid fa-brain"></i> 4. ידע והקשר: מניפת המפגשים</h2>
+            <div class="timer-box">
+                <i class="fa-solid fa-clock" style="font-size: 24px; color: var(--primary-purple);"></i>
+                <span class="timer-display" id="time-video">08:00</span>
+                <button class="timer-btn" onclick="runTimer(8, 'time-video', this)">הפעל זמן</button>
+            </div>
+            <p style="font-size: 18px;">הקשר בין מדינה יהודית לדמוקרטית לא תמיד חייב להיות "התנגשות". לפעמים זה מתח בונה, ולפעמים הלימה שמחזקת אותנו.</p>
+            <div style="background:#faf5ff; padding:25px; border-radius:15px; border:1px solid #e9d5ff; margin: 20px 0;">
+                <h4 style="color:var(--primary-purple); margin-top:0; font-size: 20px;">המושג: מניפת האפשרויות</h4>
+                <p style="font-size:18px; font-style:italic;">"כשהערכים נפגשים, נוצרת מניפה: בקצה אחד יש <strong>התנגשות</strong> - ערך אחד מבטל את השני. באמצע יש <strong>מתח בונה</strong> - חיים יחד באי-נוחות עם פשרות. ובקצה השני יש <strong>הלימה והפרייה</strong> - המקום שבו המסורת מחזקת את הדמוקרטיה."</p>
+            </div>
+            <p style="font-size: 18px;"><strong>משחק ההקשרים:</strong> לחצו על הקלפים הבאים כדי להבין את לב הדילמה בכל אחת מהסוגיות האקטואליות העומדות על הפרק.</p>
+            
+            <div class="cards-grid">
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front"><i class="fa-solid fa-bus"></i><h3>תחב"צ בשבת</h3></div>
+                        <div class="flip-card-back"><p>שמירה על יום המנוחה הלאומי מול חופש התנועה של מי שאין לו רכב פרטי.</p></div>
+                    </div>
+                </div>
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front"><i class="fa-solid fa-bread-slice"></i><h3>חוק החמץ</h3></div>
+                        <div class="flip-card-back"><p>זכות לשומרי כשרות בבית חולים מול זכות הפרט לאכול כרצונו בחדרו.</p></div>
+                    </div>
+                </div>
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front"><i class="fa-solid fa-hands-holding-child"></i><h3>פדיון שבויים</h3></div>
+                        <div class="flip-card-back"><p>המצווה העליונה של שחרור חטופים מול סכנה עתידית לביטחון הכלל.</p></div>
+                    </div>
+                </div>
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front"><i class="fa-solid fa-users-gear"></i><h3>מתווה הגיוס</h3></div>
+                        <div class="flip-card-back"><p>לימוד תורה כערך עליון מול עקרון השוויון בנטל החובות האזרחיות.</p></div>
+                    </div>
+                </div>
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front"><i class="fa-solid fa-venus-mars"></i><h3>מגדר במרחב</h3></div>
+                        <div class="flip-card-back"><p>חופש פולחן (תפילה בהפרדה) מול עקרון השוויון ומניעת הדרת נשים במרחב אזרחי.</p></div>
+                    </div>
+                </div>
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front"><i class="fa-solid fa-scale-balanced"></i><h3>בתי דין רבניים</h3></div>
+                        <div class="flip-card-back"><p>שמירה על מסורת ודיני משפחה מול חוק אזרחי ושוויוני לכל המגדרים בדיני אישות.</p></div>
+                    </div>
+                </div>
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front"><i class="fa-solid fa-passport"></i><h3>חוק השבות</h3></div>
+                        <div class="flip-card-back"><p>שמירה על רוב יהודי ובית לאומי לעם מול הצורך במדיניות הגירה שוויונית.</p></div>
+                    </div>
+                </div>
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front"><i class="fa-solid fa-star-of-david"></i><h3>סוגיית הגיור</h3></div>
+                        <div class="flip-card-back"><p>אחדות העם דרך רבנות אחת (אורתודוקסית) מול פלורליזם והכרה בכל הזרמים.</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="v-check-container"><button class="v-check-btn" onclick="markDone(this)"><i class="fa-solid fa-circle-check"></i> הפכנו את הקלפים והבנו את ההקשר</button></div>
+        </section>
+
+        <!-- 5. פעילות -->
+        <section class="stage-container" id="action">
+            <h2 class="stage-title"><i class="fa-solid fa-pen-nib"></i> 5. פעילות: יומן החקר שלכם.ן</h2>
+            <div class="timer-box">
+                <i class="fa-solid fa-clock" style="font-size: 24px; color: var(--primary-purple);"></i>
+                <span class="timer-display" id="time-action">15:00</span>
+                <button class="timer-btn" onclick="runTimer(15, 'time-action', this)">הפעל זמן</button>
+            </div>
+            <p style="font-size: 18px;">בחרו אחת מהסוגיות שהופיעו למעלה. מפו יחד ביומן החקר: אילו ערכים דמוקרטיים ואילו ערכים יהודיים מעורבים כאן? האם מדובר בהתנגשות חזיתית או שיש מקום לפשרה?</p>
+            <div class="digital-diary">
+                <h3 style="color:var(--primary-blue); margin-top:0;">שלב א': תיעוד סיעור המוחות</h3>
+                <textarea id="diary1" placeholder="הקלידו כאן את המיפוי הראשוני שלכם.ן..."></textarea>
+                <div style="display: flex; align-items: center;">
+                    <button class="btn-main" style="padding: 10px 20px; font-size: 16px;" onclick="saveMsg('msg1')"><i class="fa-solid fa-floppy-disk"></i> שמירת תובנות</button>
+                    <span id="msg1" class="save-msg">התוכן נשמר בהצלחה!</span>
+                </div>
+            </div>
+            <div class="v-check-container"><button class="v-check-btn" onclick="markDone(this)"><i class="fa-solid fa-circle-check"></i> תיעדנו את המיפוי הראשוני</button></div>
+        </section>
+
+        <!-- 6. חקר AI -->
+        <section class="stage-container" id="ai">
+            <h2 class="stage-title"><i class="fa-solid fa-robot"></i> 6. חקר רבוד עם בינה מלאכותית</h2>
+            <div class="timer-box">
+                <i class="fa-solid fa-clock" style="font-size: 24px; color: var(--primary-purple);"></i>
+                <span class="timer-display" id="time-ai">20:00</span>
+                <button class="timer-btn" onclick="runTimer(20, 'time-ai', this)">הפעל זמן</button>
+            </div>
+            
+            <p style="font-size: 18px; background: #fffbeb; border-right: 4px solid var(--accent-gold); padding: 15px; border-radius: 8px;">
+                <strong>לקראת השלב הבא:</strong> בתחנה הבאה (שלב 7) תתבקשו לנסח שאלת חקר סופית משלכם.ן על הסוגיה שבחרתם. כדי להגיע מוכנים.ות עם רעיונות מצוינים, נשתמש כעת בבוט הלמידה הייעודי שלנו שיעזור לכם לפתוח את הראש לזוויות חדשות ומעניינות.
+            </p>
+            
+            <div class="digital-diary">
+                <h3 style="color:var(--primary-blue); margin-top:0;">שלב א': נסחו את הפרומפט שלכם.ן</h3>
+                <p style="font-size: 16px; margin-top:0;">נסחו בקשה (פרומפט) לבוט הלמידה: הציגו לו את הסוגיה שבחרתם, ובקשו ממנו להציע לכם <strong>כיוונים אפשריים וזוויות שונות</strong> שאפשר לקחת אליהם את המחקר.</p>
+                <textarea id="my-prompt" placeholder="הקלידו כאן את הפרומפט שאתם.ן מתכננים.ות לשלוח לבוט..."></textarea>
+            </div>
+
+            <p style="font-size: 18px; margin-top: 30px;">אם אתם.ן צריכים.ות השראה, הנה הצעה לפרומפט שתוכלו להעתיק ולהדביק בשיחה עם הבוט (אל תשכחו להשלים את הסוגיה שחקרתם):</p>
+            <div style="background: #1e293b; color: #38bdf8; padding: 25px; border-radius: 12px; font-family: monospace; font-size: 18px; margin: 20px 0; border-right: 8px solid var(--accent-gold); direction: rtl; text-align: right;">
+                "אני תלמיד.ה בכיתה י'. אנחנו חוקרים.ות את הסוגיה של [השלימו את הסוגיה]. אני צריך.ה לנסח שאלת חקר ממוקדת על המפגש בין הערכים היהודיים והדמוקרטיים בסוגיה זו.<br><br>אל תכתוב לי את השאלה! במקום זאת, הצע לי 3-4 כיווני מחקר שונים ומרתקים שאפשר לקחת אליהם את הנושא כדי להבין את המורכבות."
+            </div>
+            
+            <!-- אזור השקת הבוט החדש -->
+            <div style="margin: 40px 0; padding: 40px 20px; background: #f0f9ff; border-radius: 16px; border: 2px solid var(--accent-blue); text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
+                <i class="fa-solid fa-robot" style="font-size: 56px; color: var(--primary-blue); margin-bottom: 15px;"></i>
+                <h3 style="color: var(--primary-blue); margin-top: 0; font-size: 28px;">בוט הלמידה מחכה לכם.ן!</h3>
+                <p style="font-size: 18px; margin-bottom: 30px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                    העתיקו את הפרומפט שניסחתם למעלה ולחצו על הכפתור כדי להתחיל את השיחה עם הבוט שלנו ב-Gemini.
+                </p>
+                <a href="https://gemini.google.com/gem/1DYwMDyecuVj6Fo7g7Eqlxj-NDumBlqAJ?usp=sharing" target="_blank" class="btn-main" style="background: linear-gradient(135deg, #2563eb, #1e40af); font-size: 22px; padding: 15px 40px;">
+                    לפתיחת הבוט לחצו כאן <i class="fa-solid fa-arrow-up-right-from-square" style="margin-right: 10px;"></i>
+                </a>
+            </div>
+
+            <div class="digital-diary">
+                <h3 style="color:var(--primary-blue); margin-top:0;">שלב ב': תיעוד השיחה</h3>
+                <p style="font-size: 16px;">הדביקו כאן את הקישור לשיחה שניהלתם.ן עם הבוט:</p>
+                <input type="text" id="ai-link" placeholder="הדביקו קישור כאן (URL)...">
+                <textarea placeholder="איזה כיוון מחקר שהבוט הציע היה הכי מעניין בעיניכם.ן ולמה?"></textarea>
+            </div>
+            
+            <div class="v-check-container"><button class="v-check-btn" onclick="markDone(this)"><i class="fa-solid fa-circle-check"></i> סיימנו את הדיאלוג עם הבוט</button></div>
+        </section>
+
+        <!-- 7. התוצר המרכזי -->
+        <section class="stage-container" id="product">
+            <h2 class="stage-title"><i class="fa-solid fa-clipboard-check"></i> 7. התוצר שלכם.ן: שאלת החקר והנימוק</h2>
+            <p style="font-size: 18px;">לאחר כל שלבי הפיגומים והדיאלוג המאתגר עם הבוט, הגיע הזמן לנסח את התוצר הסופי שלכם.ן.</p>
+            
+            <div style="background: #fdf4ff; border-right: 6px solid var(--primary-purple); padding: 20px; border-radius: 12px; margin: 20px 0;">
+                <p style="font-size: 18px; font-weight: bold; margin-top: 0; color: var(--primary-purple);">הנחיות לביצוע המשימה:</p>
+                <ul style="font-size: 17px; margin-bottom: 0;">
+                    <li>נסחו את <strong>שאלת החקר הסופית</strong> (ודאו שהיא כוללת את הסוגיה האקטואלית, הערכים המתנגשים וסוג המפגש במניפה).</li>
+                    <li>כתבו <strong>הסבר קצר</strong> ומנומק: מדוע בחרתם.ן דווקא בסוגיה זו? מה הופך אותה לבוערת וחשובה עבורכם.ן?</li>
+                    <li><strong>שימו לב:</strong> עליכם.ן להקליד את התשובות המלאות כאן בתיבת היומן הדיגיטלי למטה, ולאחר מכן <strong>להעתיק ולהעלות אותן ללוח הפדלט הכיתתי</strong> באמצעות הכפתור הייעודי.</li>
+                </ul>
+            </div>
+
+            <div class="digital-diary" style="border-color:var(--primary-blue); background:#eef2ff;">
+                <h3 style="color:var(--primary-blue); margin-top:0;">הקלדת התוצר המלא (לפני העתקה לפדלט)</h3>
+                <textarea id="diary2" placeholder="כתבו כאן את שאלת החקר שלכם.ן ואת ההסבר הקצר לבחירת הסוגיה..."></textarea>
+                <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                    <button class="btn-main" style="padding: 10px 20px; font-size: 16px;" onclick="saveMsg('msg2')"><i class="fa-solid fa-floppy-disk"></i> שמירה מקומית במיני-סייט</button>
+                    <span id="msg2" class="save-msg">התוצר נשמר במיני-סייט! כעת העתיקו לפדלט.</span>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 35px;">
+                <p style="font-size: 18px; font-weight: bold;">העתיקו את הטקסט שכתבתם.ן למעלה, ולחצו כאן כדי להעלות אותו ללוח הכיתתי:</p>
+                <a href="https://padlet.com/dafnareichmann/padlet-7b844z14rz27zz1k" target="_blank" class="btn-main" style="background: linear-gradient(135deg, #e11d48, #be123c);">פרסום התוצר בלוח הפדלט הכיתתי <i class="fa-solid fa-arrow-up-right-from-square" style="margin-right: 10px;"></i></a>
+            </div>
+
+            <div class="v-check-container"><button class="v-check-btn" onclick="markDone(this)"><i class="fa-solid fa-circle-check"></i> הקלדנו במיני-סייט והעלנו לפדלט בהצלחה</button></div>
+        </section>
+
+        <!-- 8. סיום ורפלקציה -->
+        <section class="stage-container" id="reflection">
+            <h2 class="stage-title"><i class="fa-solid fa-heart-circle-check"></i> 8. כרטיס יציאה ורפלקציה</h2>
+            <p style="font-size: 18px;">לפני שמסיימים.ות, הקדישו רגע למחשבה על התהליך שעברתם.ן היום:</p>
+            <div class="digital-diary" style="border-color: var(--primary-purple); background: #f5f3ff;">
+                <p style="font-size: 18px; margin-top: 0;"><strong>1. מהי התובנה המשמעותית ביותר שלקחת מהשיעור לגבי המפגש בין יהדות ודמוקרטיה?</strong></p>
+                <textarea placeholder="כתבו כאן..."></textarea>
+                <p style="font-size: 18px;"><strong>2. איך הרגשת בתהליך הלמידה העצמאי היום בהשוואה לשיעור פרונטלי רגיל? ממה נהנית ומה היה מאתגר?</strong></p>
+                <textarea placeholder="כתבו כאן..."></textarea>
+            </div>
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn-main" style="background: var(--success); border: none; font-size: 24px; padding: 20px 40px;" onclick="completeAll(this)">
+                    הגשת המשימה וסיום <i class="fa-solid fa-paper-plane" style="margin-right: 10px;"></i>
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <h3 style="color:var(--accent-gold); font-size: 24px;">יחידת לימוד דיגיטלית: נקודת מפגש</h3>
+        <p style="font-size: 18px;">פותח עבור תלמידים.ות ע"י <strong>דפנה רייכמן</strong></p>
+        <p style="opacity:0.6; font-size:14px; margin-top:20px;">© 2026 חדשנות פדגוגית</p>
+    </footer>
+
+    <!-- מודל השאלון -->
+    <div class="modal-overlay" id="quiz-modal">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark close-modal" style="position:absolute; top:20px; left:20px; cursor:pointer; font-size: 28px;" onclick="closeQuiz()"></i>
+            <h2 id="q-header" style="color:var(--primary-purple); font-size: 30px; margin-top: 0;">שאלה 1 מתוך 10</h2>
+            
+            <div id="quiz-q-container">
+                <div id="q-text" style="font-size:22px; font-weight:700; margin:30px 0; color:var(--primary-blue);">טוען שאלה...</div>
+                <div id="q-options-container"></div>
+            </div>
+
+            <div id="q-result-screen" style="display:none;">
+                <h2 style="color:var(--primary-blue); font-size:32px;">הפרופיל הערכי שלכם.ן:</h2>
+                <h3 id="res-title" style="color:var(--primary-purple); font-size:26px; margin:20px 0;"></h3>
+                <p id="res-desc" style="font-size:18px; line-height:1.5; margin-bottom:30px;"></p>
+                <button class="btn-main" onclick="closeQuiz()">המשך ליחידת הלימוד</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- הלוגיקה של האתר (JavaScript) -->
+    <script>
+        /* --- 1. מד התקדמות מחובר לכפתורים --- */
+        let steps = 0; const totalSteps = 8;
+        function markDone(btn) {
+            if(!btn.classList.contains('completed')) {
+                btn.classList.add('completed');
+                btn.innerHTML = '<i class="fa-solid fa-check-double"></i> שלב זה הושלם!';
+                steps++;
+                document.getElementById('p-bar').style.width = (steps/totalSteps)*100 + '%';
+            }
+        }
+
+        /* --- 2. מנגנון טיימרים תקין --- */
+        let activeIntervals = {};
+        function runTimer(minutes, displayId, btn) {
+            if(activeIntervals[displayId]) clearInterval(activeIntervals[displayId]);
+            let duration = minutes * 60;
+            btn.disabled = true;
+            btn.innerText = "פועל...";
+            const display = document.getElementById(displayId);
+            display.style.color = "var(--primary-purple)";
+
+            activeIntervals[displayId] = setInterval(() => {
+                let m = Math.floor(duration / 60), s = duration % 60;
+                display.innerText = `${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`;
+                if (duration <= 0) {
+                    clearInterval(activeIntervals[displayId]);
+                    display.innerText = "הזמן עבר!";
+                    display.style.color = "red";
+                    btn.disabled = false; btn.innerText = "הפעל שוב";
+                }
+                duration--;
+            }, 1000);
+        }
+
+        /* --- 3. חיווי שמירה ביומן --- */
+        function saveMsg(id) {
+            const msg = document.getElementById(id);
+            msg.style.display = 'inline';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+
+        /* --- 4. לוגיקה של שאלון 10 השאלות --- */
+        const questions = [
+            { q: "חוק החמץ: האם לאסור הכנסת חמץ לבתי חולים בפסח?", a: "כן, למען צביון המדינה והמטופלים הדתיים.", tA: "j", b: "לא, זו פגיעה בחירות הפרט של החילונים.", tB: "d" },
+            { q: "גיוס: האם לאפשר פטור לבני ישיבות שתורתם אומנותם?", a: "כן, לימוד תורה שומר על העם היהודי.", tA: "j", b: "לא, כולם חייבים בשוויון בנטל.", tB: "d" },
+            { q: "תפילה בכיכר: האם לאפשר תפילה בהפרדה במרחב ציבורי?", a: "כן, מתוקף חופש הפולחן והמסורת.", tA: "j", b: "לא, במרחב אזרחי אין מקום להפרדה.", tB: "d" },
+            { q: "שבת: האם להפעיל תחבורה ציבורית ביום המנוחה?", a: "לא, יש לשמור על קדושת השבת בפרהסיה.", tA: "j", b: "כן, זה צורך סוציאלי וחופש תנועה בסיסי.", tB: "d" },
+            { q: "חוק השבות: האם להשאיר את סעיף הנכד ללא-יהודים?", a: "לא, המדינה צריכה לשמור על רוב יהודי מוצק.", tA: "j", b: "כן, ישראל צריכה מדיניות הגירה פתוחה.", tB: "d" },
+            { q: "נישואין: האם לאפשר נישואין אזרחיים בישראל?", a: "לא, רק דרך הרבנות למען אחדות העם.", tA: "j", b: "כן, זכותו של אדם להתחתן כרצונו.", tB: "d" },
+            { q: "מרכולים בשבת: האם לאשר פתיחת חנויות?", a: "לא, יש לשמור על יום מנוחה לאומי.", tA: "j", b: "כן, זהו חופש העיסוק וצורכי התושבים.", tB: "d" },
+            { q: "גיור: האם להכיר בגיור רפורמי לצורך רישום?", a: "לא, רק גיור אורתודוקסי הוא 'יהודי'.", tA: "j", b: "כן, ישראל היא מדינתו של כל העם היהודי.", tB: "d" },
+            { q: "שירת נשים: האם להתחשב בחיילים דתיים בטקס?", a: "כן, סובלנות וכיבוד רגשות הם ערך עליון.", tA: "j", b: "לא, שוויון נשים בצה\"ל הוא ערך מקודש.", tB: "d" },
+            { q: "פדיון שבויים: האם לשחרר מחבלים תמורת חטופים?", a: "כן, פדיון שבויים הוא ערך דתי ומוסרי עליון.", tA: "j", b: "לא, ביטחון המדינה קודם לכל תחת החוק.", tB: "d" }
+        ];
+        
+        let curQ = 0, scoreJ = 0, scoreD = 0;
+        
+        function openQuiz() { 
+            curQ = 0; scoreJ = 0; scoreD = 0; 
+            document.getElementById('quiz-modal').style.display='flex'; 
+            document.getElementById('q-header').style.display='block'; 
+            document.getElementById('quiz-q-container').style.display='block'; 
+            document.getElementById('q-result-screen').style.display='none'; 
+            renderQ(); 
+        }
+        
+        function closeQuiz() { 
+            document.getElementById('quiz-modal').style.display='none'; 
+        }
+        
+        function renderQ() {
+            if(curQ >= 10) { showRes(); return; }
+            document.getElementById('q-header').innerText = `שאלה ${curQ+1} מתוך 10`;
+            const qData = questions[curQ];
+            document.getElementById('q-text').innerText = qData.q;
+            document.getElementById('q-options-container').innerHTML = `
+                <button class="quiz-option" onclick="handleAns('${questions[curQ].tA}')">${questions[curQ].a}</button>
+                <button class="quiz-option" onclick="handleAns('${questions[curQ].tB}')">${questions[curQ].b}</button>
+            `;
+        }
+        
+        function handleAns(type) { 
+            if(type==='j') scoreJ++; else scoreD++; 
+            curQ++; 
+            renderQ(); 
+        }
+        
+        function showRes() {
+            document.getElementById('q-header').style.display='none'; 
+            document.getElementById('quiz-q-container').style.display='none';
+            document.getElementById('q-result-screen').style.display='block';
+            let t = "", d = "";
+            if(scoreJ >= 7) { 
+                t = "השומרים.ות על המסורת"; 
+                d = "חשוב לכם.ן לשמור על צביון המדינה כיהודית ועל ההמשכיות ההיסטורית, גם אם זה אומר פשרה מסוימת במרחב הציבורי."; 
+            }
+            else if(scoreD >= 7) { 
+                t = "מגני ומגנות הדמוקרטיה"; 
+                d = "חירות הפרט, חופש הבחירה והזכויות האזרחיות הם נר לרגליכם.ן והבסיס לקיום חברה צודקת ופתוחה בישראל."; 
+            }
+            else { 
+                t = "אנשי ונשות העמק השווה"; 
+                d = "אתם.ן חיים.ות את המורכבות הישראלית! מבינים.ות ששני הצדדים חשובים ומחפשים.ות תמיד את שביל הזהב וההבנה ההדדית."; 
+            }
+            document.getElementById('res-title').innerText = t; 
+            document.getElementById('res-desc').innerText = d;
+        }
+
+        /* --- 5. סיום מלא של היחידה --- */
+        function completeAll(btn) { 
+            markDone(btn);
+            alert("כל הכבוד! יומן החקר והרפלקציה נשלחו בהצלחה למורה. נתראה במליאה!"); 
+            window.scrollTo(0,0); 
+        }
+    </script>
+</body>
+</html>
